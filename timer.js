@@ -91,7 +91,22 @@ function switchMode(keepRunning, from = Date.now()) {
 // After a reload, skip over any sessions that finished while the page was closed.
 function catchUp() {
   while (isRunning() && state.endAt <= Date.now()) {
+    if (state.mode === 'focus') announceFocusComplete(state.endAt);
     switchMode(true, state.endAt);
+  }
+}
+
+// Tell other features a focus session ran to 0:00 (not on Skip or Reset).
+// Listen with: document.addEventListener('focus-complete', (e) => e.detail.endedAt)
+// Sessions caught up on at load are announced once the page has loaded, so
+// modules that run after this one have registered their listeners.
+function announceFocusComplete(endedAt) {
+  const send = () =>
+    document.dispatchEvent(new CustomEvent('focus-complete', { detail: { endedAt } }));
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', send, { once: true });
+  } else {
+    send();
   }
 }
 
@@ -100,6 +115,7 @@ function startTicking() {
   tick = setInterval(() => {
     if (remainingMs() === 0) {
       beep();
+      if (state.mode === 'focus') announceFocusComplete(state.endAt);
       switchMode(true);
     }
     render();
