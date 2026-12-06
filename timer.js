@@ -43,6 +43,9 @@ for (const type of ['pointerdown', 'keydown']) {
   document.addEventListener(type, unlockAudio, { once: true });
 }
 
+let domLoaded = false;
+document.addEventListener('DOMContentLoaded', () => { domLoaded = true; }, { once: true });
+
 catchUp();
 render();
 if (isRunning()) startTicking();
@@ -98,16 +101,15 @@ function catchUp() {
 
 // Tell other features a focus session ran to 0:00 (not on Skip or Reset).
 // Listen with: document.addEventListener('focus-complete', (e) => e.detail.endedAt)
-// Sessions caught up on at load are announced once the page has loaded, so
-// modules that run after this one have registered their listeners.
+// Sessions caught up on at load are announced on DOMContentLoaded, which fires
+// after every module script has run, so later modules have their listeners.
+// (Module scripts run while readyState is already 'interactive', so readyState
+// can't tell us this; the flag below does.)
 function announceFocusComplete(endedAt) {
   const send = () =>
     document.dispatchEvent(new CustomEvent('focus-complete', { detail: { endedAt } }));
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', send, { once: true });
-  } else {
-    send();
-  }
+  if (domLoaded) send();
+  else document.addEventListener('DOMContentLoaded', send, { once: true });
 }
 
 function startTicking() {
