@@ -37,6 +37,12 @@ root.querySelector('.timer-controls').addEventListener('click', (event) => {
   if (action === 'skip') switchMode(isRunning());
 });
 
+// Browsers only allow audio after a user gesture. Unlock on the first
+// interaction anywhere, so a timer resumed after a reload can still beep.
+for (const type of ['pointerdown', 'keydown']) {
+  document.addEventListener(type, unlockAudio, { once: true });
+}
+
 catchUp();
 render();
 if (isRunning()) startTicking();
@@ -115,7 +121,6 @@ function render() {
   toggleBtn.textContent = isRunning() ? 'Pause' : 'Start';
 }
 
-// Browsers only allow audio after a user gesture, so create the context on Start.
 function unlockAudio() {
   const Ctx = window.AudioContext || window.webkitAudioContext;
   if (!audio && Ctx) audio = new Ctx();
@@ -123,8 +128,8 @@ function unlockAudio() {
 }
 
 function beep() {
-  if (!audio) unlockAudio();
-  if (!audio) return;
+  // Without a prior user gesture the context can't play; stay silent.
+  if (!audio || audio.state !== 'running') return;
   const now = audio.currentTime;
   [0, 0.3, 0.6].forEach((offset) => {
     const osc = audio.createOscillator();
