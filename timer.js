@@ -43,6 +43,9 @@ for (const type of ['pointerdown', 'keydown']) {
   document.addEventListener(type, unlockAudio, { once: true });
 }
 
+let domLoaded = false;
+document.addEventListener('DOMContentLoaded', () => { domLoaded = true; }, { once: true });
+
 catchUp();
 render();
 if (isRunning()) startTicking();
@@ -91,8 +94,22 @@ function switchMode(keepRunning, from = Date.now()) {
 // After a reload, skip over any sessions that finished while the page was closed.
 function catchUp() {
   while (isRunning() && state.endAt <= Date.now()) {
+    if (state.mode === 'focus') announceFocusComplete(state.endAt);
     switchMode(true, state.endAt);
   }
+}
+
+// Tell other features a focus session ran to 0:00 (not on Skip or Reset).
+// Listen with: document.addEventListener('focus-complete', (e) => e.detail.endedAt)
+// Sessions caught up on at load are announced on DOMContentLoaded, which fires
+// after every module script has run, so later modules have their listeners.
+// (Module scripts run while readyState is already 'interactive', so readyState
+// can't tell us this; the flag below does.)
+function announceFocusComplete(endedAt) {
+  const send = () =>
+    document.dispatchEvent(new CustomEvent('focus-complete', { detail: { endedAt } }));
+  if (domLoaded) send();
+  else document.addEventListener('DOMContentLoaded', send, { once: true });
 }
 
 function startTicking() {
@@ -100,6 +117,7 @@ function startTicking() {
   tick = setInterval(() => {
     if (remainingMs() === 0) {
       beep();
+      if (state.mode === 'focus') announceFocusComplete(state.endAt);
       switchMode(true);
     }
     render();
