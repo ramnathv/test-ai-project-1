@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Board</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Focus Board</h1>
+  </header>
+
+  <main>
+    <!-- Timer feature: owned by timer.js -->
+    <section id="timer" class="card" aria-labelledby="timer-heading">
+      <h2 id="timer-heading">Timer</h2>
+      <p class="placeholder">Coming soon.</p>
+    </section>
+
+    <!-- Task list feature: owned by tasks.js -->
+    <section id="tasks" class="card" aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading">Tasks</h2>
+      <p class="placeholder">Coming soon.</p>
+    </section>
+  </main>
+
+  <script type="module" src="timer.js"></script>
+  <script type="module" src="tasks.js"></script>
+</body>
+</html>

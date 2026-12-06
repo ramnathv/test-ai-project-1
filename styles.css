@@ -1,0 +1,50 @@
+/* Shared base styles. Feature-specific styles go at the bottom, under a
+   comment naming the feature, so two people rarely edit the same lines. */
+
+:root {
+  --bg: #f6f5f2;
+  --card: #ffffff;
+  --text: #1f1f1f;
+  --muted: #6b6b6b;
+  --accent: #d9480f;
+  --radius: 12px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  padding: 1.5rem;
+  text-align: center;
+}
+
+h1 { margin: 0; font-size: 1.75rem; }
+h2 { margin-top: 0; font-size: 1.25rem; }
+
+main {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 1.5rem 2rem;
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.placeholder { color: var(--muted); }
+
+/* --- Timer styles --- */
+
+/* --- Tasks styles --- */
