@@ -7,6 +7,7 @@
   --text: #1f1f1f;
   --muted: #6b6b6b;
   --accent: #d9480f;
+  --break: #2b8a3e;
   --radius: 12px;
 }
 
@@ -46,5 +47,47 @@ main {
 .placeholder { color: var(--muted); }
 
 /* --- Timer styles --- */
+
+#timer { text-align: center; }
+
+.timer-mode {
+  margin: 0;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+#timer[data-mode="break"] .timer-mode { color: var(--break); }
+
+.timer-display {
+  margin: 0.5rem 0 1rem;
+  font-size: 4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-controls {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.timer-controls button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.timer-controls [data-action="toggle"] {
+  min-width: 6rem;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
 
 /* --- Tasks styles --- */
